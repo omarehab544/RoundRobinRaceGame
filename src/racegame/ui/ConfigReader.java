@@ -10,16 +10,7 @@ import java.util.Scanner;
 import java.util.Set;
 
 // Owner: Member 4 — Setup & Display
-/**
- * Reads the race setup from the user (console).
- * - Every question has a default value: just press Enter to accept it.
- * - Invalid input is rejected with a message and the question is asked again.
- * - If the input ends (e.g. piped input / Ctrl+D), the defaults are used for the rest.
- * - Run with "--default" to skip all questions.
- */
 public final class ConfigReader {
-
-    // Limits (MIN_CARS / MAX_CARS come from RaceConfig)
     private static final int DEFAULT_CARS = 3;
     private static final int DEFAULT_FINISH_LINE = 100;
     private static final int MIN_FINISH_LINE = 10;
@@ -42,7 +33,6 @@ public final class ConfigReader {
             }
         }
 
-        // Not closed on purpose: closing it would close System.in.
         Scanner in = new Scanner(System.in);
 
         System.out.println("================ RACE SETUP ================");
@@ -81,9 +71,6 @@ public final class ConfigReader {
         return new RaceConfig(names, speeds, finishLine, quantum, STEP_MILLIS, weather, events);
     }
 
-    // ---------------------------------------------------------------- helpers
-
-    /** Returns the next line, or null when the input has ended. */
     private static String readLine(Scanner in) {
         return in.hasNextLine() ? in.nextLine().trim() : null;
     }
@@ -153,7 +140,6 @@ public final class ConfigReader {
         }
     }
 
-    /** "Car1", "Car2", ... — skips names the user already typed for earlier cars. */
     private static String freeDefaultName(Set<String> used, int start) {
         int n = start;
         while (used.contains(("car" + n).toLowerCase(Locale.ROOT))) {

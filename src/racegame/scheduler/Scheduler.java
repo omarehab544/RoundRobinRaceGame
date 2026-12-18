@@ -35,11 +35,7 @@ public class Scheduler {
                         return;
                     }
 
-                    System.out.println("Cycle " + race.getCycle() + " | " + car.getName()
-                            + " -> " + car.getPosition()
-                            + (car.isFinished() ? " FINISHED place " + car.getFinishPlace() : ""));
-
-                    Display.showTrack(race);
+                    Display.showTrack(race, car);
                 }
             }
         } finally {

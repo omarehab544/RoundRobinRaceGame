@@ -7,12 +7,9 @@ import racegame.model.RaceState;
 import java.util.List;
 
 // Owner: Member 4 — Setup & Display
-// showTrack is called by the scheduler while it already holds the race lock.
 public final class Display {
-
     private static final int TRACK_WIDTH = 50;
 
-    // ANSI colors (turned off if NO_COLOR is set, or on a plain Windows console)
     private static final boolean COLOR = colorSupported();
     private static final String RESET = "\u001B[0m";
     private static final String BOLD = "\u001B[1m";
@@ -25,13 +22,10 @@ public final class Display {
             "\u001B[33m", "\u001B[36m", "\u001B[91m", "\u001B[94m"
     };
 
-    /** Turn counters seen at the last drawing — used to find which car just ran. */
     private static int[] lastTurns = new int[0];
 
     private Display() {
     }
-
-    // ------------------------------------------------------------ race setup
 
     public static void showConfig(RaceState race) {
         List<Car> cars = race.getCars();
@@ -42,7 +36,7 @@ public final class Display {
         System.out.println("Cars            : " + race.getNumCars());
         System.out.println("Finish line     : " + race.getFinishLine() + " units");
         System.out.println("Time quantum    : " + race.getQuantum() + " simulation step(s) per turn");
-        System.out.println("Movement rule   : in its turn a car moves  speed x quantum  units");
+        System.out.println("Movement rule   : in its turn a car moves  speed  units per step, for up to  quantum  steps");
         System.out.println("Scheduling      : Round-Robin (cars take turns in order, finished cars are skipped)");
         System.out.println("Weather         : " + (race.getConfig().isWeatherEnabled() ? "ON" : "off"));
         System.out.println("Random events   : " + (race.getConfig().isEventsEnabled() ? "ON" : "off"));
@@ -60,12 +54,6 @@ public final class Display {
         System.out.println();
     }
 
-    // ----------------------------------------------------------- live track
-
-    /**
-     * Draws the track. The lock must be held (the scheduler holds it).
-     * The car that just finished its turn is found automatically.
-     */
     public static void showTrack(RaceState race) {
         List<Car> cars = race.getCars();
         if (lastTurns.length != cars.size()) {
@@ -82,7 +70,6 @@ public final class Display {
         showTrack(race, justRan);
     }
 
-    /** Same as {@link #showTrack(RaceState)} but the scheduler tells us which car just ran. */
     public static void showTrack(RaceState race, Car justRan) {
         List<Car> cars = race.getCars();
         int nameW = nameWidth(cars);
@@ -146,8 +133,6 @@ public final class Display {
         }
     }
 
-    // --------------------------------------------------------------- results
-
     public static void showResults(RaceState race) {
         race.getLock().lock();
         try {
@@ -160,7 +145,7 @@ public final class Display {
             Car winner = race.getWinner();
             if (winner != null) {
                 System.out.println(c(GREEN + BOLD, "WINNER: " + winner.getName()
-                        + "  (reached the finish line in " + winner.getTurnsUsed() + " turns)"));
+                        + "  (reached the finish line in " + winner.getTurnsUsed() + " turn(s))"));
             } else {
                 System.out.println("No car reached the finish line.");
             }
@@ -174,7 +159,6 @@ public final class Display {
                         + pad(String.valueOf(car.getPosition()), 16)
                         + car.getTurnsUsed());
             }
-            // cars that did not finish (race stopped early)
             boolean header = false;
             for (Car car : cars) {
                 if (!car.isFinished()) {
@@ -192,8 +176,6 @@ public final class Display {
             race.getLock().unlock();
         }
     }
-
-    // --------------------------------------------------------------- helpers
 
     private static String carColor(Car car) {
         return CAR_COLORS[car.getId() % CAR_COLORS.length];
