@@ -106,9 +106,7 @@ public class Main {
         if (weatherThread != null) {
             weatherThread.start();
         }
-        Thread schedulerThread = new Thread(() -> new Scheduler(race).run(), "Round-Robin-Scheduler");
-        schedulerThread.start();
-        schedulerThread.join();
+        new Scheduler(race).run();
 
         for (CarThread carThread : carThreads) {
             carThread.join();
