@@ -43,3 +43,11 @@ Each car's name and speed are requested in sequence. A step takes 100 ms.
 ## Shared data and synchronization
 
 Shared race data is stored in `RaceState` and protected by one `ReentrantLock`. Each car waits on its own `turnStarted` condition; the scheduler signals that condition to start the car's turn. The car signals the shared `turnEnded` condition when its turn is complete, and the scheduler waits for it before continuing.
+
+## GUI
+
+Start the optional Swing interface with `./run.sh --gui` or `run.bat --gui`. The setup dialog uses the console setup ranges and defaults. The center track shows animated car lanes, boost zones, weather effects, and the finish marker; the right panel shows the Round-Robin cycle and queue, active/blocked/finished cars, quantum, and finish count. The bottom event log shows weather, event, and winner lines. After the race, a results dialog shows the winner, finishing order, capped final positions, and turns used. Closing the race window stops and joins the race worker threads.
+
+## Credits / Art
+
+The GUI's pixel-art farm tiles, cars, scenery, and effects are original sprites generated in code. Optional PNG overrides can be placed in `src/racegame/gui/assets/`; see that directory's README for filenames and base sizes. Any third-party artwork added later must include creator/source and license credits.
