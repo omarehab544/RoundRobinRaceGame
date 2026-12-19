@@ -1,75 +1,45 @@
-# Round-Robin Racing Game — CSE233
+# Round-Robin Racing Game
 
-Cars race as threads; the main thread schedules them with Round-Robin, one time quantum per turn.
+A Java simulation where car threads race to a finish line while the main thread schedules turns in round-robin order. Optional weather and random-event bonuses affect movement.
 
 ## Requirements
 
-- Java JDK 11 or newer
-- Linux (works on Windows too via `run.bat`)
+- Java JDK 11 or newer.
+- Bash on Linux/macOS for `run.sh`, or Windows for `run.bat`.
 
-## Build & Run
+## Build and run
+
+Run from the project directory:
 
 ```bash
 ./run.sh
+./run.sh --default
 ```
 
-Arguments after `./run.sh` are passed to the program.
+On Windows, run `run.bat` or `run.bat --default`. The `--default` (also `--defaults`) option skips setup and uses cars A/B/C, speeds 3/4/5, finish line 100, quantum 3, and both bonuses off.
 
-## Project Structure
+## Setup inputs
 
-| Package | File | Owner |
-|---|---|---|
-| `racegame` | `Main.java` | Member 1 + Member 2 |
-| `racegame.model` | `Car`, `CarStatus`, `RaceConfig`, `RaceState`, `Weather` | Member 1 |
-| `racegame.scheduler` | `Scheduler.java` | Member 2 |
-| `racegame.car` | `CarThread.java` | Member 3 |
-| `racegame.ui` | `ConfigReader.java`, `Display.java` | Member 4 |
-| `racegame.bonus` | `WeatherThread.java`, `Events.java` | Member 5 |
-| docs / tests | `README.md`, report, screenshots | Member 6 |
+In interactive mode, answer each prompt on its own line; press Enter to use its default. `y`/`yes` and `n`/`no` are accepted for bonus questions.
 
-## Shared Data & Synchronization
+| Prompt | Range | Default |
+|---|---:|---|
+| Number of cars | 3–8 | 3 |
+| Finish-line distance | 10–10,000 units | 100 |
+| Time quantum | 1–100 steps per turn | 3 |
+| Each car's name | Up to 12 characters; names must be unique | Car1, Car2, Car3, … |
+| Each car's speed | 1–50 units per step | 3, 4, 5, then repeats |
+| Dynamic weather | Yes or no | No |
+| Random events | Yes or no | No |
 
-All shared race data lives in `RaceState` and is protected by a single `ReentrantLock` (`race.getLock()`).
+Each car's name and speed are requested in sequence. A step takes 100 ms.
 
-| Shared data | Protected by |
-|---|---|
-| Car position, status, turns used | race lock |
-| Current turn, turn done flag, cycle | race lock |
-| Race over flag, finish order | race lock |
-| Weather | race lock |
+## Bonus features
 
-Signaling:
+- **Weather:** when enabled, the weather changes every 2–3 seconds and changes car speed. Output includes `[WEATHER]`, for example `[WEATHER] Clear -> Rain (cars slow down)`, `[WEATHER] Rain -> Clear (normal speed)`, and `[WEATHER] Clear -> Fog (cars slow down a lot)`.
+- **Random events:** when enabled, cars can lose a turn to an obstacle, enter one of 2–3 boost zones, receive a short boost, or break down briefly at speed 1. Events use the `[EVENT]` prefix, for example `[EVENT] Car2 hit an obstacle and loses its turn`, `[EVENT] Car1 entered boost zone 31-37 (speed x2)`, `[EVENT] Car3 got a short boost for 3 steps`, `[EVENT] Car2 broke down (speed 1 for 3 steps)`, and `[EVENT] Car2 recovered`.
+- **Reproducible randomness:** set the JVM property `race.seed`, for example `JAVA_TOOL_OPTIONS="-Drace.seed=42" ./run.sh`. In PowerShell, set `$env:JAVA_TOOL_OPTIONS = "-Drace.seed=42"` before running `.\run.bat`.
 
-- `race.turnStartedCondition(carId)` — the scheduler signals a car that its turn started.
-- `race.turnEndedCondition()` — the car signals the scheduler that its turn ended.
+## Shared data and synchronization
 
-## Team Rules
-
-1. Never touch shared data without holding the lock. Accessing it without the lock throws `IllegalStateException` on purpose.
-2. Always use this pattern:
-   ```java
-   race.getLock().lock();
-   try {
-       ...
-   } finally {
-       race.getLock().unlock();
-   }
-   ```
-3. Always wait on a condition inside a `while` loop, never an `if`.
-4. No busy waiting: no empty loops, no `Thread.sleep` to wait for a turn.
-5. Do not change files in `racegame.model` yourself — ask Member 1.
-6. Work only on your own branch, then open a Pull Request to `main`.
-
-## Git Workflow
-
-```bash
-git clone <repo-url>
-cd RoundRobinRace
-git checkout -b member2-scheduler
-# work...
-git add .
-git commit -m "Scheduler: round-robin loop"
-git push -u origin member2-scheduler
-```
-
-Then open a Pull Request on GitHub.
+Shared race data is stored in `RaceState` and protected by one `ReentrantLock`. Each car waits on its own `turnStarted` condition; the scheduler signals that condition to start the car's turn. The car signals the shared `turnEnded` condition when its turn is complete, and the scheduler waits for it before continuing.
