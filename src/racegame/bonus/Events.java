@@ -86,6 +86,21 @@ public final class Events {
         return false;
     }
 
+    public static List<BoostZoneView> getBoostZones(RaceState race) {
+        if (!race.getLock().isHeldByCurrentThread()) {
+            throw new IllegalStateException("Race lock must be held to read boost zones");
+        }
+        if (!race.getConfig().isEventsEnabled()) {
+            return List.of();
+        }
+
+        List<BoostZoneView> zones = new ArrayList<>();
+        for (BoostZone zone : stateFor(race).boostZones) {
+            zones.add(new BoostZoneView(zone.start, zone.endExclusive));
+        }
+        return List.copyOf(zones);
+    }
+
     private static EventState stateFor(RaceState race) {
         return RACE_EVENTS.computeIfAbsent(race, EventState::new);
     }
@@ -156,6 +171,24 @@ public final class Events {
         private BoostZone(int start, int endExclusive) {
             this.start = start;
             this.endExclusive = endExclusive;
+        }
+    }
+
+    public static final class BoostZoneView {
+        private final int start;
+        private final int endExclusive;
+
+        private BoostZoneView(int start, int endExclusive) {
+            this.start = start;
+            this.endExclusive = endExclusive;
+        }
+
+        public int getStart() {
+            return start;
+        }
+
+        public int getEndExclusive() {
+            return endExclusive;
         }
     }
 }
