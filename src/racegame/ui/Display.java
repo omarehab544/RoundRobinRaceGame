@@ -22,8 +22,6 @@ public final class Display {
             "\u001B[33m", "\u001B[36m", "\u001B[91m", "\u001B[94m"
     };
 
-    private static int[] lastTurns = new int[0];
-
     private Display() {
     }
 
@@ -52,22 +50,6 @@ public final class Display {
         System.out.println(c(BOLD, "================================================"));
         System.out.println("Starting positions: all cars at 0.  Race starts now!");
         System.out.println();
-    }
-
-    public static void showTrack(RaceState race) {
-        List<Car> cars = race.getCars();
-        if (lastTurns.length != cars.size()) {
-            lastTurns = new int[cars.size()];
-        }
-        Car justRan = null;
-        for (Car car : cars) {
-            int turns = car.getTurnsUsed();
-            if (turns != lastTurns[car.getId()]) {
-                justRan = car;
-                lastTurns[car.getId()] = turns;
-            }
-        }
-        showTrack(race, justRan);
     }
 
     public static void showTrack(RaceState race, Car justRan) {
@@ -156,9 +138,10 @@ public final class Display {
             for (Car car : order) {
                 System.out.println(pad(String.valueOf(car.getFinishPlace()), 7)
                         + c(carColor(car), pad(car.getName(), nameW)) + "  "
-                        + pad(String.valueOf(car.getPosition()), 16)
+                        + pad(String.valueOf(Math.min(car.getPosition(), race.getFinishLine())), 16)
                         + car.getTurnsUsed());
             }
+            System.out.println("(positions are capped at the finish line; a car may overshoot inside its last step)");
             boolean header = false;
             for (Car car : cars) {
                 if (!car.isFinished()) {
@@ -168,7 +151,8 @@ public final class Display {
                         header = true;
                     }
                     System.out.println(pad("-", 7) + pad(car.getName(), nameW + 2)
-                            + pad(String.valueOf(car.getPosition()), 16) + car.getTurnsUsed());
+                            + pad(String.valueOf(Math.min(car.getPosition(), race.getFinishLine())), 16)
+                            + car.getTurnsUsed());
                 }
             }
             System.out.println(c(BOLD, "================================================"));

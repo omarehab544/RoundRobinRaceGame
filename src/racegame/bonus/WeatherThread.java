@@ -53,7 +53,7 @@ public class WeatherThread extends Thread {
                 Weather next = weatherOptions[nextIndex];
                 race.setWeather(next);
                 System.out.println("[WEATHER] " + displayName(previous) + " -> " + displayName(next)
-                        + " (cars slow down)");
+                        + " (" + weatherEffect(next) + ")");
             }
         } finally {
             race.getLock().unlock();
@@ -74,5 +74,18 @@ public class WeatherThread extends Thread {
     private static String displayName(Weather weather) {
         String name = weather.name().toLowerCase(Locale.ROOT);
         return Character.toUpperCase(name.charAt(0)) + name.substring(1);
+    }
+
+    private static String weatherEffect(Weather weather) {
+        switch (weather) {
+            case CLEAR:
+                return "normal speed";
+            case RAIN:
+                return "cars slow down";
+            case FOG:
+                return "cars slow down a lot";
+            default:
+                throw new IllegalArgumentException("Unknown weather: " + weather);
+        }
     }
 }

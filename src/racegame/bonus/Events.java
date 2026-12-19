@@ -14,7 +14,7 @@ import java.util.WeakHashMap;
 // Called by CarThread while holding the race lock.
 public final class Events {
     private static final double OBSTACLE_CHANCE = 0.10;
-    private static final double BREAKDOWN_CHANCE = 0.05;
+    private static final double BREAKDOWN_CHANCE = 0.08;
     private static final double SHORT_BOOST_CHANCE = 0.05;
     private static final Map<RaceState, EventState> RACE_EVENTS =
             Collections.synchronizedMap(new WeakHashMap<>());
@@ -37,7 +37,7 @@ public final class Events {
         if (state.breakdownStepsRemaining[carId] > 0) {
             state.breakdownStepsRemaining[carId]--;
             if (state.breakdownStepsRemaining[carId] == 0) {
-                System.out.println("[EVENT] " + car.getName() + " recovered from a breakdown");
+                System.out.println("[EVENT] " + car.getName() + " recovered");
             }
             return 1;
         }
@@ -72,9 +72,11 @@ public final class Events {
 
         if (state.breakdownStepsRemaining[carId] == 0 && state.random.nextDouble() < BREAKDOWN_CHANCE) {
             int remainingDistance = Math.max(1, race.getFinishLine() - car.getPosition());
-            state.breakdownStepsRemaining[carId] = Math.min(3 + state.random.nextInt(3), remainingDistance);
-            System.out.println("[EVENT] " + car.getName() + " broke down; speed reduced to 1 for "
-                    + state.breakdownStepsRemaining[carId] + " steps");
+            int breakdownSteps = Math.min(3 + state.random.nextInt(3),
+                    Math.min(race.getQuantum(), remainingDistance));
+            state.breakdownStepsRemaining[carId] = breakdownSteps;
+            System.out.println("[EVENT] " + car.getName() + " broke down (speed 1 for "
+                    + breakdownSteps + " steps)");
         }
 
         if (state.shortBoostStepsRemaining[carId] == 0 && state.random.nextDouble() < SHORT_BOOST_CHANCE) {
