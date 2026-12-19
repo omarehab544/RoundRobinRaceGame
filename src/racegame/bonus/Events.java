@@ -11,7 +11,6 @@ import java.util.Random;
 import java.util.WeakHashMap;
 
 // Owner: Member 5 — Bonus Features
-// Called by CarThread while holding the race lock.
 public final class Events {
     private static final double OBSTACLE_CHANCE = 0.10;
     private static final double BREAKDOWN_CHANCE = 0.08;
