@@ -36,7 +36,7 @@ Each car's name and speed are requested in sequence. A step takes 100 ms.
 
 ## Bonus features
 
-- **Weather:** when enabled, the weather changes every 2–3 seconds and changes car speed. Output includes `[WEATHER]`, for example `[WEATHER] Clear -> Rain (cars slow down)`, `[WEATHER] Rain -> Clear (normal speed)`, and `[WEATHER] Clear -> Fog (cars slow down a lot)`.
+- **Weather:** when enabled, the weather thread changes the weather every 2–3 seconds and notifies every car thread by signaling its `turnStarted` condition; each unfinished car wakes, reads the new weather (`[CAR] Red received weather update: FOG (speed x0.5)`) and goes back to waiting for its turn. Output includes `[WEATHER]`, for example `[WEATHER] Clear -> Rain (cars slow down) - notifying car threads`, `[WEATHER] Rain -> Clear (normal speed)`, and `[WEATHER] Clear -> Fog (cars slow down a lot)`.
 - **Random events:** when enabled, cars can lose a turn to an obstacle, enter one of 2–3 boost zones, receive a short boost, or break down briefly at speed 1. Events use the `[EVENT]` prefix, for example `[EVENT] Car2 hit an obstacle and loses its turn`, `[EVENT] Car1 entered boost zone 31-37 (speed x2)`, `[EVENT] Car3 got a short boost for 3 steps`, `[EVENT] Car2 broke down (speed 1 for 3 steps)`, and `[EVENT] Car2 recovered`.
 - **Reproducible randomness:** set the JVM property `race.seed`, for example `JAVA_TOOL_OPTIONS="-Drace.seed=42" ./run.sh`. In PowerShell, set `$env:JAVA_TOOL_OPTIONS = "-Drace.seed=42"` before running `.\run.bat`.
 

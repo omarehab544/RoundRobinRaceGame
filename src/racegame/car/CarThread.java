@@ -4,21 +4,20 @@ import racegame.bonus.Events;
 import racegame.model.Car;
 import racegame.model.CarStatus;
 import racegame.model.RaceState;
+import racegame.model.Weather;
 
 import java.util.concurrent.TimeUnit;
-import java.util.concurrent.locks.Condition;
 
 // Owner: Member 3 — Car Threads
 public class CarThread extends Thread {
     private final Car car;
     private final RaceState race;
-    private final Condition stepPause;
+    private Weather knownWeather;
 
     public CarThread(Car car, RaceState race) {
         super("Car-" + car.getName());
         this.car = car;
         this.race = race;
-        this.stepPause = race.getLock().newCondition();
     }
 
     public Car getCar() {
@@ -30,12 +29,15 @@ public class CarThread extends Thread {
         int id = car.getId();
         race.getLock().lock();
         try {
+            knownWeather = race.getWeather();
             while (true) {
                 while (race.getCurrentTurn() != id && !race.isRaceOver()) {
                     race.turnStartedCondition(id).awaitUninterruptibly();
+                    checkWeatherUpdate();
                 }
                 if (race.isRaceOver()) return;
 
+                checkWeatherUpdate();
                 playTurn();
 
                 race.setCurrentTurn(RaceState.NO_TURN);
@@ -76,13 +78,24 @@ public class CarThread extends Thread {
 
     private void pauseStep() {
         long nanos = TimeUnit.MILLISECONDS.toNanos(race.getStepMillis());
-        while (nanos > 0) {
+        while (nanos > 0 && !race.isRaceOver()) {
             try {
-                nanos = stepPause.awaitNanos(nanos);
+                nanos = race.turnStartedCondition(car.getId()).awaitNanos(nanos);
             } catch (InterruptedException e) {
                 Thread.currentThread().interrupt();
                 return;
             }
+            checkWeatherUpdate();
+        }
+    }
+
+    private void checkWeatherUpdate() {
+        if (!race.getConfig().isWeatherEnabled()) return;
+        Weather now = race.getWeather();
+        if (now != knownWeather) {
+            knownWeather = now;
+            System.out.println("[CAR] " + car.getName() + " received weather update: " + now
+                    + " (speed x" + now.getSpeedFactor() + ")");
         }
     }
 }

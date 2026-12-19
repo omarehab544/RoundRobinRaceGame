@@ -53,7 +53,10 @@ public class WeatherThread extends Thread {
                 Weather next = weatherOptions[nextIndex];
                 race.setWeather(next);
                 System.out.println("[WEATHER] " + displayName(previous) + " -> " + displayName(next)
-                        + " (" + weatherEffect(next) + ")");
+                        + " (" + weatherEffect(next) + ") - notifying car threads");
+                for (int i = 0; i < race.getNumCars(); i++) {
+                    race.turnStartedCondition(i).signalAll();
+                }
             }
         } finally {
             race.getLock().unlock();
