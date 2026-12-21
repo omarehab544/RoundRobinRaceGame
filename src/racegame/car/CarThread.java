@@ -8,7 +8,7 @@ import racegame.model.Weather;
 
 import java.util.concurrent.TimeUnit;
 
-// Owner: Member 3 — Car Threads
+// Owner: Manar Samir — Car Threads
 public class CarThread extends Thread {
     private final Car car;
     private final RaceState race;
