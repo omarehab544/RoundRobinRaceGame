@@ -106,7 +106,7 @@ Passing `--default` or `--defaults` configures:
 
 ---
 
-## Bonus Features & Reproducible Runs
+## Bonus Features and Reproducible Runs
 
 - **Dynamic Weather (`WeatherThread`):** When enabled, weather changes every `2`–`3` seconds between `CLEAR` (1.0x speed), `RAIN` (0.7x speed), and `FOG` (0.5x speed). After each change the weather thread notifies every car thread by signaling its `turnStarted` condition; each unfinished car wakes, reads the new weather, and goes back to waiting for its turn. Changes are logged with `[WEATHER]` and each car's acknowledgement with `[CAR]`, for example `[CAR] Red received weather update: FOG (speed x0.5)`.
 - **Random Events (`Events`):** When enabled, cars may:
